@@ -16,9 +16,9 @@ import {
   Box,
   Badge,
   Select,
-  ColorInput,
+  SegmentedControl,
 } from '@mantine/core';
-import { IconPlus, IconTrash, IconDownload, IconEye, IconEdit, IconPalette, IconColorPicker } from '@tabler/icons-react';
+import { IconPlus, IconTrash, IconDownload, IconEye, IconEdit, IconPalette } from '@tabler/icons-react';
 
 // Theme definitions
 const themes = [
@@ -32,10 +32,6 @@ const themes = [
 const CVGenerator = () => {
   const [activeTab, setActiveTab] = useState('edit');
   const [selectedTheme, setSelectedTheme] = useState('classic');
-  const [customColors, setCustomColors] = useState({
-    primaryColor: '',
-    secondaryColor: ''
-  });
   const [cvData, setCvData] = useState({
     personalInfo: {
       fullName: '',
@@ -75,7 +71,7 @@ const CVGenerator = () => {
       description: ''
     };
     setCvData(prev => ({ ...prev, experience: [...prev.experience, newExp] }));
-  }, []);
+  }, [generateId]);
 
   const updateExperience = useCallback((id, field, value) => {
     setCvData(prev => ({
@@ -292,12 +288,28 @@ const CVGenerator = () => {
   };
 
   return (
-    <Container size="xl" py="xl">
-      <Title style={{ textAlign: 'center', color: '#2563eb' }} mb="xl">
-        Digital CV Generator
-      </Title>
-      
-      <Group justify="center" mb="md">
+    <Container size="xl" py="xl" className="app-shell">
+      <Paper className="app-hero" p="xl" radius="xl" mb="lg">
+        <Title className="app-title" mb="xs">
+          Digital CV Generator
+        </Title>
+        <Text c="dimmed" ta="center">
+          Build a polished CV and print it in A4 format with one click.
+        </Text>
+      </Paper>
+
+      <Paper withBorder p="md" radius="lg" mb="md" className="control-panel">
+      <Group justify="space-between" align="end" wrap="wrap" gap="md">
+        <SegmentedControl
+          value={activeTab}
+          onChange={setActiveTab}
+          data={[
+            { label: 'Edit CV', value: 'edit' },
+            { label: 'Preview CV', value: 'preview' }
+          ]}
+        />
+
+        <Group>
         <Button
           variant={activeTab === 'edit' ? 'filled' : 'outline'}
           leftSection={<IconEdit size={16} />}
@@ -320,9 +332,10 @@ const CVGenerator = () => {
         >
           Download PDF
         </Button>
+        </Group>
       </Group>
 
-      <Group justify="center" mb="xl">
+      <Group justify="space-between" align="end" mt="md" wrap="wrap">
         <Select
           leftSection={<IconPalette size={16} />}
           label="Choose Theme"
@@ -330,13 +343,13 @@ const CVGenerator = () => {
           value={selectedTheme}
           onChange={setSelectedTheme}
           data={themes}
-          style={{ width: 200 }}
+          style={{ width: 230 }}
         />
+        <Text size="xs" c="dimmed" style={{ maxWidth: 360 }}>
+          Tip: For the cleanest print output, disable browser headers and footers in the print dialog.
+        </Text>
       </Group>
-      
-      <Text size="xs" c="dimmed" style={{ textAlign: 'center' }} mb="md">
-        💡 Tip: In your browser's print dialog, disable "Headers and footers" for a clean CV
-      </Text>
+      </Paper>
 
       {activeTab === 'edit' ? (
         <EditForm 
@@ -388,7 +401,7 @@ const EditForm = ({
 }) => (
     <Stack gap="xl">
       {/* Personal Information */}
-      <Card withBorder>
+      <Card withBorder radius="lg" shadow="sm">
         <Title order={3} mb="md">Personal Information</Title>
         <Grid>
           <Grid.Col span={6}>
@@ -436,7 +449,7 @@ const EditForm = ({
       </Card>
 
       {/* Experience */}
-      <Card withBorder>
+      <Card withBorder radius="lg" shadow="sm">
         <Group justify="space-between" mb="md">
           <Title order={3}>Experience</Title>
           <Button leftSection={<IconPlus size={16} />} onClick={addExperience}>
@@ -493,7 +506,7 @@ const EditForm = ({
       </Card>
 
       {/* Education */}
-      <Card withBorder>
+      <Card withBorder radius="lg" shadow="sm">
         <Group justify="space-between" mb="md">
           <Title order={3}>Education</Title>
           <Button leftSection={<IconPlus size={16} />} onClick={addEducation}>
@@ -550,7 +563,7 @@ const EditForm = ({
       </Card>
 
       {/* Skills */}
-      <Card withBorder>
+      <Card withBorder radius="lg" shadow="sm">
         <Title order={3} mb="md">Skills</Title>
         <Group mb="md">
           <TextInput
@@ -592,7 +605,7 @@ const EditForm = ({
       </Card>
 
       {/* Languages */}
-      <Card withBorder>
+      <Card withBorder radius="lg" shadow="sm">
         <Title order={3} mb="md">Languages</Title>
         <Group mb="md">
           <TextInput
@@ -691,6 +704,13 @@ const getThemeStyles = (theme, customColors = {}) => {
   return themeStyle;
 };
 
+const basePreviewStyle = {
+  width: '210mm',
+  minHeight: '297mm',
+  margin: '0 auto',
+  boxShadow: '0 20px 50px rgba(15, 23, 42, 0.12)',
+};
+
 const CVPreview = ({ cvData, theme = 'classic' }) => {
   const themeStyles = getThemeStyles(theme);
 
@@ -711,7 +731,7 @@ const CVPreview = ({ cvData, theme = 'classic' }) => {
 
 // Classic CV Layout (original)
 const ClassicCV = ({ cvData, styles }) => (
-    <Paper id="cv-preview" p="xl" style={{ minHeight: '297mm', fontFamily: 'Arial, sans-serif' }}>
+    <Paper id="cv-preview" className="cv-sheet" p="xl" style={{ ...basePreviewStyle, fontFamily: 'Arial, sans-serif' }}>
       {/* Header */}
       <Box mb="xl">
         <Title order={1} mb="xs" style={{ color: styles.primaryColor, fontSize: '2.5rem' }}>
@@ -823,7 +843,7 @@ const ClassicCV = ({ cvData, styles }) => (
 
 // Modern CV Layout
 const ModernCV = ({ cvData, styles }) => (
-  <Paper id="cv-preview" p="xl" style={{ minHeight: '297mm', fontFamily: 'Inter, sans-serif', backgroundColor: styles.backgroundColor }}>
+  <Paper id="cv-preview" className="cv-sheet" p="xl" style={{ ...basePreviewStyle, fontFamily: 'Inter, sans-serif', backgroundColor: styles.backgroundColor }}>
     {/* Header with side accent */}
     <Box style={{ borderLeft: `4px solid ${styles.primaryColor}`, paddingLeft: '20px' }} mb="xl">
       <Title order={1} mb="xs" style={{ color: styles.primaryColor, fontSize: '2.8rem', fontWeight: 300 }}>
@@ -943,7 +963,7 @@ const ModernCV = ({ cvData, styles }) => (
 
 // Creative CV Layout
 const CreativeCV = ({ cvData, styles }) => (
-  <Paper id="cv-preview" p="xl" style={{ minHeight: '297mm', fontFamily: 'Poppins, sans-serif' }}>
+  <Paper id="cv-preview" className="cv-sheet" p="xl" style={{ ...basePreviewStyle, fontFamily: 'Poppins, sans-serif' }}>
     {/* Creative Header with gradient background */}
     <Box style={{ 
       background: `linear-gradient(135deg, ${styles.primaryColor} 0%, ${styles.secondaryColor} 100%)`,
@@ -1104,7 +1124,7 @@ const CreativeCV = ({ cvData, styles }) => (
 
 // Professional CV Layout
 const ProfessionalCV = ({ cvData, styles }) => (
-  <Paper id="cv-preview" p="xl" style={{ minHeight: '297mm', fontFamily: 'Times, serif' }}>
+  <Paper id="cv-preview" className="cv-sheet" p="xl" style={{ ...basePreviewStyle, fontFamily: 'Times, serif' }}>
     {/* Professional Header */}
     <Box mb="xl" style={{ textAlign: 'center', borderBottom: `2px solid ${styles.primaryColor}`, paddingBottom: '20px' }}>
       <Title order={1} mb="sm" style={{ color: styles.primaryColor, fontSize: '2.5rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
@@ -1242,7 +1262,7 @@ const ProfessionalCV = ({ cvData, styles }) => (
 
 // Compact CV Layout
 const CompactCV = ({ cvData, styles }) => (
-  <Paper id="cv-preview" p="md" style={{ minHeight: '297mm', fontFamily: 'Arial, sans-serif', fontSize: '12px' }}>
+  <Paper id="cv-preview" className="cv-sheet" p="md" style={{ ...basePreviewStyle, fontFamily: 'Arial, sans-serif', fontSize: '12px' }}>
     <Grid>
       <Grid.Col span={4} style={{ backgroundColor: styles.accentColor, padding: '20px' }}>
         {/* Sidebar */}
